@@ -24,32 +24,45 @@ for (let row = 0; row < 8; row++) {
 
 let selectedCell = null;
 let currentPlayer = "white";
+let isAnimating = false;
+let chainCaptureInProgress = false;
 
 
+// Возвращает шашку, которая пока в игре
+function getPiece(cell) {
+    return cell.querySelector(".piece:not([data-captured])");
+}
+
+
+// Возвращает координаты клетки
 function pos(cell) {
     return { row: Number(cell.dataset.row), col: Number(cell.dataset.col) };
 }
 
 
 // Движение шашки (ход)
-function movePiece(piece, newPosition) {
+function movePiece(piece, newPosition, onComplete) {
     const from = piece.getBoundingClientRect();
     const to   = newPosition.getBoundingClientRect();
 
     const dx = (to.left + to.width  / 2) - (from.left + from.width  / 2);
     const dy = (to.top  + to.height / 2) - (from.top  + from.height / 2);
 
+    isAnimating = true;
     piece.style.transform = `translate(${dx}px, ${dy}px)`; // сдвиг
 
     piece.addEventListener("transitionend", () => {
         newPosition.append(piece);
         piece.style.transform = ""; // сброс
+        isAnimating = false;
+        if (onComplete) onComplete();
     }, { once: true });
 }
 
 
 // Убийство шашки
 function capturePiece(piece) {
+    piece.dataset.captured = "true";
     piece.addEventListener("animationend", () => piece.remove(), { once: true }); // отложенное удаление
     piece.classList.add("captured"); // запуск анимации
 }
@@ -57,7 +70,7 @@ function capturePiece(piece) {
 
 // Возвращает массив из пар возможных прыжко и съеденных впоследствии шашек врага
 function getCapturesFrom(cell) {
-    const piece = cell.querySelector(".piece");
+    const piece = getPiece(cell);
     const captures = [];
     if (!piece) return captures;
 
@@ -72,10 +85,10 @@ function getCapturesFrom(cell) {
             const toCol = col + 2 * dc;
             if (toRow < 0 || toRow > 7 || toCol < 0 || toCol > 7) continue; // вне доски взм взятие
 
-            const midPiece = board.children[midRow * 8 + midCol].querySelector(".piece");
+            const midPiece = getPiece(board.children[midRow * 8 + midCol]);
             const target = board.children[toRow * 8 + toCol];
 
-            if (midPiece && midPiece.dataset.color !== color && !target.querySelector(".piece")) {
+            if (midPiece && midPiece.dataset.color !== color && !getPiece(target)) {
                 captures.push({ to: target, capture: midPiece });
             }
         }
@@ -86,7 +99,7 @@ function getCapturesFrom(cell) {
 
 // Возвращает массив из пар возможных ходов без взятий
 function getSimpleMovesFrom(cell) {
-    const piece = cell.querySelector(".piece");
+    const piece = getPiece(cell);
     const moves = [];
     if (!piece) return moves;
 
@@ -100,7 +113,7 @@ function getSimpleMovesFrom(cell) {
         if (r < 0 || r > 7 || c < 0 || c > 7) continue;
 
         const target = board.children[r * 8 + c];
-        if (!target.querySelector(".piece")) {
+        if (!getPiece(target)) {
             moves.push({ to: target, capture: null });
         }
     }
@@ -110,7 +123,7 @@ function getSimpleMovesFrom(cell) {
 
 // Булеан, если есть взятие, то обязан
 function playerHasAnyCapture(color) {
-    for (const piece of board.querySelectorAll(`.piece.${color}`)) {
+    for (const piece of board.querySelectorAll(`.piece.${color}:not([data-captured])`)) {
         if (getCapturesFrom(piece.parentElement).length > 0) return true;
     }
     return false;
@@ -119,7 +132,7 @@ function playerHasAnyCapture(color) {
 
 // Булеан, если есть вообще ход
 function playerHasAnyMove(color) {
-    for (const piece of board.querySelectorAll(`.piece.${color}`)) {
+    for (const piece of board.querySelectorAll(`.piece.${color}:not([data-captured])`)) {
         const cell = piece.parentElement;
         if (getCapturesFrom(cell).length > 0) return true;
         if (getSimpleMovesFrom(cell).length > 0) return true;
@@ -128,77 +141,119 @@ function playerHasAnyMove(color) {
 }
 
 
+// Объявление победы
+function declareVictory(color) {
+    if (document.querySelector(".victory")) return;
+
+    const msg = document.createElement("div");
+    msg.className = "victory";
+    msg.textContent = (color === "white" ? "Белые" : "Чёрные") + " победили!";
+    document.querySelector("main").append(msg);
+}
+
+
+// Проверка конца
+function checkGameEnd() {
+    if (!playerHasAnyMove(currentPlayer)) {
+        declareVictory(currentPlayer === "white" ? "black" : "white");
+    }
+}
+
+
 board.addEventListener("click", (event) => {
+    if (isAnimating) return;
+
     const cell = event.target.closest(".cell");
     if (!cell) {
         return;
     }
 
-    const piece = cell.querySelector(".piece");
+    const piece = getPiece(cell);
 
-    // 1. Пустая клетка - снимаем выбор, если был, проверка на ход
+    // Пустая клетка - снимаем выбор, если был, проверка на ход
     if (!piece) {
-        if (selectedCell) {  // Попытка хода шашки, не дамки
-            selectedCell.classList.remove("highlight");
-            const from = pos(selectedCell);
-            const to = pos(cell);
-            const dr = to.row - from.row;
-            const dc = to.col - from.col;
-            console.log(dr, dc);
-            if (Math.abs(dc) === 1 && ((dr === -1 && currentPlayer === "white") ||
-                                       (dr === 1 && currentPlayer === "black"))) {
-                // Ткнули по одной из пустых слева(справа) наискосок - ход
-                // Проверка, что нельзя никого съесть
-                if (!playerHasAnyCapture(currentPlayer)) {
-                    movePiece(selectedCell.querySelector(".piece"), cell);
-                    currentPlayer = currentPlayer === "white" ? "black" : "white";
-                }
-                // TODO Существует взятие (объявление)
-            }
-            if (Math.abs(dr) === 2 && Math.abs(dc) === 2) { // Ткнули по одной из четырех через одну
-                const midRow = (from.row + to.row) / 2;
-                const midCol = (from.col + to.col) / 2;
-                const midCell = board.children[midRow * 8 + midCol];
-                const midPiece = midCell.querySelector(".piece");
+        if (!selectedCell) return;
 
-                if (midPiece && midPiece.dataset.color !== currentPlayer) { // была шашка и была вражеская
-                    movePiece(selectedCell.querySelector(".piece"), cell); // ход
-                    capturePiece(midPiece); // поедание
-                    // проверка, что нельзя никого съесть -> смена хода
-                    if (!playerHasAnyCapture(currentPlayer)) {
-                        currentPlayer = currentPlayer === "white" ? "black" : "white";
-                    }
-                }
+        const fromCell = selectedCell;
+        const from = pos(fromCell);
+        const to = pos(cell);
+        const dr = to.row - from.row;
+        const dc = to.col - from.col;
+
+        // Ткнули по одной из пустых слева(справа) наискосок - ход
+        // Проверка, что нельзя никого съесть
+        if (Math.abs(dc) === 1 && ((dr === -1 && currentPlayer === "white") ||
+                                   (dr === 1 && currentPlayer === "black"))) {
+            if (!chainCaptureInProgress && !playerHasAnyCapture(currentPlayer)) {
+                fromCell.classList.remove("highlight");
+                selectedCell = null;
+                movePiece(getPiece(fromCell), cell, () => {
+                    currentPlayer = currentPlayer === "white" ? "black" : "white";
+                    checkGameEnd();
+                });
+                return;
             }
-            // ход не удался
         }
-        selectedCell = null;
+
+        // Ткнули по одной из четырех через одну
+        if (Math.abs(dr) === 2 && Math.abs(dc) === 2) {
+            const midRow = (from.row + to.row) / 2;
+            const midCol = (from.col + to.col) / 2;
+            const midCell = board.children[midRow * 8 + midCol];
+            const midPiece = getPiece(midCell);
+
+            if (midPiece && midPiece.dataset.color !== currentPlayer) { // была шашка и была вражеская
+                fromCell.classList.remove("highlight");
+                selectedCell = null;
+                capturePiece(midPiece); // поедание
+                movePiece(getPiece(fromCell), cell, () => {
+                    // проверка, что нельзя никого съесть -> смена хода
+                    // иначе цепное взятие
+                    if (getCapturesFrom(cell).length > 0) {
+                        chainCaptureInProgress = true;
+                        cell.classList.add("highlight");
+                        selectedCell = cell;
+                    } else {
+                        chainCaptureInProgress = false;
+                        currentPlayer = currentPlayer === "white" ? "black" : "white";
+                        checkGameEnd();
+                    }
+                });
+                return;
+            }
+        }
+
+        // Во время цепного взятия выбор отменить нельзя
+        if (!chainCaptureInProgress) {
+            fromCell.classList.remove("highlight");
+            selectedCell = null;
+        }
         return;
     }
 
-    // 2. Повторный клик по той же шашке - снимаем выбор
+    // Повторный клик по той же шашке - снимаем выбор
     if (cell === selectedCell) {
+        if (chainCaptureInProgress) return;
         cell.classList.remove("highlight");
         selectedCell = null;
         return;
     }
 
-    // 3. Чужая шашка снимаем выбор, если бы, но не красим
+    // Чужая шашка снимаем выбор, если бы, но не красим
     if (piece.dataset.color !== currentPlayer) {
+        if (chainCaptureInProgress) return;
         if (selectedCell) selectedCell.classList.remove("highlight");
         selectedCell = null;
         return;
     }
 
-    // 4. Своя другая шашка - переключаем выбор
+    // Во время цепного взятия нельзя переключиться на другую шашку
+    if (chainCaptureInProgress) return;
+
+    // Своя другая шашка - переключаем выбор
     if (selectedCell) {
         selectedCell.classList.remove("highlight");
     }
     cell.classList.add("highlight");
     selectedCell = cell;
-
-    if (!playerHasAnyMove(currentPlayer)) {
-        // TODO конец игры
-        declareVictory(justMovedColor);
-    }
 });

@@ -75,8 +75,6 @@ h1 {
     padding: 24px 40px;
     background: #312b26;
     color: #f5f0e3;
-    font: bold 1.5rem Georgia, serif;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px #0008;
-    z-index: 10;
+    font: bold 1.5rem Georgia,serif;
+    z-index: 1000;
 }
