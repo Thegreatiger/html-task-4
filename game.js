@@ -1,27 +1,5 @@
 const board = document.getElementById("board");
 
-function createPiece(color) {
-    const piece = document.createElement("span");
-    piece.className = "piece " + color;
-    piece.dataset.color = color;
-    return piece;
-}
-
-for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-        const cell = document.createElement("button");
-        const dark = (row + col) % 2 === 1;
-        cell.className = dark ? "cell dark" : "cell";
-        cell.dataset.row = row;
-        cell.dataset.col = col;
-        cell.setAttribute("aria-label", "Клетка " + "abcdefgh"[col] + (8 - row));
-        if (dark && (row < 3 || row > 4)) {
-            cell.append(createPiece(row < 3 ? "black" : "white"));
-        }
-        board.append(cell);
-    }
-}
-
 let selectedCell = null;
 let currentPlayer = "white";
 let isAnimating = false;
@@ -42,21 +20,22 @@ function pos(cell) {
 
 // Движение шашки (ход)
 function movePiece(piece, newPosition, onComplete) {
-    const from = piece.getBoundingClientRect();
-    const to   = newPosition.getBoundingClientRect();
-
-    const dx = (to.left + to.width  / 2) - (from.left + from.width  / 2);
-    const dy = (to.top  + to.height / 2) - (from.top  + from.height / 2);
+    const { row, col } = pos(newPosition);
 
     isAnimating = true;
-    piece.style.transform = `translate(${dx}px, ${dy}px)`; // сдвиг
 
-    piece.addEventListener("transitionend", () => {
+    function finishMove(event) {
+        if (event.target !== piece) return;
+
+        piece.removeEventListener("transitionend", finishMove);
         newPosition.append(piece);
-        piece.style.transform = ""; // сброс
         isAnimating = false;
         if (onComplete) onComplete();
-    }, { once: true });
+    }
+
+    piece.addEventListener("transitionend", finishMove);
+    piece.style.setProperty("--row", row);
+    piece.style.setProperty("--col", col);
 }
 
 

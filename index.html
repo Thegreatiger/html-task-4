@@ -1,13 +1,130 @@
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Шашки с анимацией</title>
 <link rel="stylesheet" href="style.css">
-<main>
-  <h1>Шашки</h1>
-  <p>Белые ходят первыми.</p>
-  <div id="board" aria-label="Шашечная доска"></div>
-</main>
-<script src="game.js"></script>
+</head>
+<body>
+    <main>
+        <h1>Шашки</h1>
+        <p>Белые ходят первыми.</p>
+        <div id="board" aria-label="Шашечная доска">
+            <button type="button" class="cell" data-row="0" data-col="0" aria-label="Клетка a8"></button>
+            <button type="button" class="cell dark" data-row="0" data-col="1" aria-label="Клетка b8">
+                <span class="piece black" data-color="black" style="--row: 0; --col: 1" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="0" data-col="2" aria-label="Клетка c8"></button>
+            <button type="button" class="cell dark" data-row="0" data-col="3" aria-label="Клетка d8">
+                <span class="piece black" data-color="black" style="--row: 0; --col: 3" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="0" data-col="4" aria-label="Клетка e8"></button>
+            <button type="button" class="cell dark" data-row="0" data-col="5" aria-label="Клетка f8">
+                <span class="piece black" data-color="black" style="--row: 0; --col: 5" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="0" data-col="6" aria-label="Клетка g8"></button>
+            <button type="button" class="cell dark" data-row="0" data-col="7" aria-label="Клетка h8">
+                <span class="piece black" data-color="black" style="--row: 0; --col: 7" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell dark" data-row="1" data-col="0" aria-label="Клетка a7">
+                <span class="piece black" data-color="black" style="--row: 1; --col: 0" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="1" data-col="1" aria-label="Клетка b7"></button>
+            <button type="button" class="cell dark" data-row="1" data-col="2" aria-label="Клетка c7">
+                <span class="piece black" data-color="black" style="--row: 1; --col: 2" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="1" data-col="3" aria-label="Клетка d7"></button>
+            <button type="button" class="cell dark" data-row="1" data-col="4" aria-label="Клетка e7">
+                <span class="piece black" data-color="black" style="--row: 1; --col: 4" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="1" data-col="5" aria-label="Клетка f7"></button>
+            <button type="button" class="cell dark" data-row="1" data-col="6" aria-label="Клетка g7">
+                <span class="piece black" data-color="black" style="--row: 1; --col: 6" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="1" data-col="7" aria-label="Клетка h7"></button>
+            <button type="button" class="cell" data-row="2" data-col="0" aria-label="Клетка a6"></button>
+            <button type="button" class="cell dark" data-row="2" data-col="1" aria-label="Клетка b6">
+                <span class="piece black" data-color="black" style="--row: 2; --col: 1" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="2" data-col="2" aria-label="Клетка c6"></button>
+            <button type="button" class="cell dark" data-row="2" data-col="3" aria-label="Клетка d6">
+                <span class="piece black" data-color="black" style="--row: 2; --col: 3" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="2" data-col="4" aria-label="Клетка e6"></button>
+            <button type="button" class="cell dark" data-row="2" data-col="5" aria-label="Клетка f6">
+                <span class="piece black" data-color="black" style="--row: 2; --col: 5" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="2" data-col="6" aria-label="Клетка g6"></button>
+            <button type="button" class="cell dark" data-row="2" data-col="7" aria-label="Клетка h6">
+                <span class="piece black" data-color="black" style="--row: 2; --col: 7" aria-label="Чёрная шашка"></span>
+            </button>
+            <button type="button" class="cell dark" data-row="3" data-col="0" aria-label="Клетка a5"></button>
+            <button type="button" class="cell" data-row="3" data-col="1" aria-label="Клетка b5"></button>
+            <button type="button" class="cell dark" data-row="3" data-col="2" aria-label="Клетка c5"></button>
+            <button type="button" class="cell" data-row="3" data-col="3" aria-label="Клетка d5"></button>
+            <button type="button" class="cell dark" data-row="3" data-col="4" aria-label="Клетка e5"></button>
+            <button type="button" class="cell" data-row="3" data-col="5" aria-label="Клетка f5"></button>
+            <button type="button" class="cell dark" data-row="3" data-col="6" aria-label="Клетка g5"></button>
+            <button type="button" class="cell" data-row="3" data-col="7" aria-label="Клетка h5"></button>
+            <button type="button" class="cell" data-row="4" data-col="0" aria-label="Клетка a4"></button>
+            <button type="button" class="cell dark" data-row="4" data-col="1" aria-label="Клетка b4"></button>
+            <button type="button" class="cell" data-row="4" data-col="2" aria-label="Клетка c4"></button>
+            <button type="button" class="cell dark" data-row="4" data-col="3" aria-label="Клетка d4"></button>
+            <button type="button" class="cell" data-row="4" data-col="4" aria-label="Клетка e4"></button>
+            <button type="button" class="cell dark" data-row="4" data-col="5" aria-label="Клетка f4"></button>
+            <button type="button" class="cell" data-row="4" data-col="6" aria-label="Клетка g4"></button>
+            <button type="button" class="cell dark" data-row="4" data-col="7" aria-label="Клетка h4"></button>
+            <button type="button" class="cell dark" data-row="5" data-col="0" aria-label="Клетка a3">
+                <span class="piece white" data-color="white" style="--row: 5; --col: 0" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="5" data-col="1" aria-label="Клетка b3"></button>
+            <button type="button" class="cell dark" data-row="5" data-col="2" aria-label="Клетка c3">
+                <span class="piece white" data-color="white" style="--row: 5; --col: 2" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="5" data-col="3" aria-label="Клетка d3"></button>
+            <button type="button" class="cell dark" data-row="5" data-col="4" aria-label="Клетка e3">
+                <span class="piece white" data-color="white" style="--row: 5; --col: 4" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="5" data-col="5" aria-label="Клетка f3"></button>
+            <button type="button" class="cell dark" data-row="5" data-col="6" aria-label="Клетка g3">
+                <span class="piece white" data-color="white" style="--row: 5; --col: 6" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="5" data-col="7" aria-label="Клетка h3"></button>
+            <button type="button" class="cell" data-row="6" data-col="0" aria-label="Клетка a2"></button>
+            <button type="button" class="cell dark" data-row="6" data-col="1" aria-label="Клетка b2">
+                <span class="piece white" data-color="white" style="--row: 6; --col: 1" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="6" data-col="2" aria-label="Клетка c2"></button>
+            <button type="button" class="cell dark" data-row="6" data-col="3" aria-label="Клетка d2">
+                <span class="piece white" data-color="white" style="--row: 6; --col: 3" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="6" data-col="4" aria-label="Клетка e2"></button>
+            <button type="button" class="cell dark" data-row="6" data-col="5" aria-label="Клетка f2">
+                <span class="piece white" data-color="white" style="--row: 6; --col: 5" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="6" data-col="6" aria-label="Клетка g2"></button>
+            <button type="button" class="cell dark" data-row="6" data-col="7" aria-label="Клетка h2">
+                <span class="piece white" data-color="white" style="--row: 6; --col: 7" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell dark" data-row="7" data-col="0" aria-label="Клетка a1">
+                <span class="piece white" data-color="white" style="--row: 7; --col: 0" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="7" data-col="1" aria-label="Клетка b1"></button>
+            <button type="button" class="cell dark" data-row="7" data-col="2" aria-label="Клетка c1">
+                <span class="piece white" data-color="white" style="--row: 7; --col: 2" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="7" data-col="3" aria-label="Клетка d1"></button>
+            <button type="button" class="cell dark" data-row="7" data-col="4" aria-label="Клетка e1">
+                <span class="piece white" data-color="white" style="--row: 7; --col: 4" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="7" data-col="5" aria-label="Клетка f1"></button>
+            <button type="button" class="cell dark" data-row="7" data-col="6" aria-label="Клетка g1">
+                <span class="piece white" data-color="white" style="--row: 7; --col: 6" aria-label="Белая шашка"></span>
+            </button>
+            <button type="button" class="cell" data-row="7" data-col="7" aria-label="Клетка h1"></button>
+        </div>
+    </main>
+    <script src="game.js"></script>
+</body>
 </html>

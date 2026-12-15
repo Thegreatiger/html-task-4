@@ -20,6 +20,7 @@ h1 {
 }
 
 #board {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(8,1fr);
     grid-template-rows: repeat(8,1fr);
@@ -27,9 +28,11 @@ h1 {
     border: 4px solid #413930
 }
 .cell {
-    display: grid;
-    place-items: center;
-    padding: 0; border: 0;
+    /* Шашки распологаются относительно всей доски, не каждой отдельной клетки*/
+    position: static;
+    display: block;
+    border: 0;
+    cursor: pointer;
     background: #ebe1c8
 }
 .cell.dark {
@@ -43,12 +46,16 @@ h1 {
     outline-offset: -3px
 }
 .piece {
-    width: 76%;
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    width: 9.5%;
     aspect-ratio: 1;
+    left: calc(var(--col) * 12.5% + 1.5%);
+    top: calc(var(--row) * 12.5% + 1.5%);
     border-radius: 50%;
-    border: 3px double #746650;
-    box-shadow: 0 2px 2px #29241d5;
-    transition: transform 0.3s ease;
+    border: 4px double #746650;
+    transition: left 0.3s ease, top 0.3s ease;
 }
 .piece.white {
     background: #fff6d9
